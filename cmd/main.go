@@ -13,9 +13,7 @@ func main() {
 	log.Print("Your server is running on port http://localhost:8080")
 
 	err := http.ListenAndServe(":8080", mux)
-	
 	if err != nil {
 		log.Fatal(err)
 	}
-
 }
