@@ -1,1 +1,21 @@
 package main
+
+import (
+	"log"
+	"net/http"
+)
+
+func main() {
+	mux := http.NewServeMux()
+	mux.HandleFunc("/{$}", Home)
+	mux.HandleFunc("/ascii-art", AsciiArt)
+
+	log.Print("Your server is running on port http://localhost:8080")
+
+	err := http.ListenAndServe(":8080", mux)
+	
+	if err != nil {
+		log.Fatal(err)
+	}
+
+}
