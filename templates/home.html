@@ -23,6 +23,11 @@
       </div>
     </form>
 
-    <div id="out"></div>
+    {{if .Result}}
+    <div id="out">
+      <h1>Result:</h1>
+      {{.Result}}
+      {{end}}
+    </div>
   </body>
 </html>
