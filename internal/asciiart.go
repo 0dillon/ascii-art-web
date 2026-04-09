@@ -8,7 +8,7 @@ import (
 
 func AsciiGen(sentence, bannerFile string) string {
 	// Construct the path to the banner file
-	file := "banners/" + bannerFile + ".txt"
+	file := "../banners/" + bannerFile + ".txt"
 	content, err := os.ReadFile(file)
 
 	if err != nil {

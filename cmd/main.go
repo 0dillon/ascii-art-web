@@ -7,8 +7,8 @@ import (
 
 func main() {
 	mux := http.NewServeMux()
-	mux.HandleFunc("/{$}", Home)
-	mux.HandleFunc("/ascii-art", AsciiArt)
+	mux.HandleFunc("GET /{$}", Home)
+	mux.HandleFunc("POST /ascii-art", AsciiArt)
 
 	log.Print("Your server is running on port http://localhost:8080")
 
