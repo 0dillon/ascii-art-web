@@ -9,9 +9,10 @@
     <h1>ASCII ART GENERATOR</h1>
     <form action="/ascii-art" method="POST">
       <div>
-        <textarea name="inputText" id="input"></textarea>
+        <textarea name="inputText" id="input">{{ .Text}}</textarea>
       </div>
       <div>
+        
         <select name="bannerType" id="banner">
           <option id="ban1" value="standard">Standard</option>
           <option id="ban2" value="shadow">Shadow</option>
@@ -23,10 +24,10 @@
       </div>
     </form>
 
-    {{if .Result}}
-    <div id="out">
+    <div id="out" style="background-color: rgb(72, 245, 56); height: fit-content;">
+      {{if .Result}}
       <h1>Result:</h1>
-      {{.Result}}
+      <pre>{{ .Result}}</pre>
       {{end}}
     </div>
   </body>

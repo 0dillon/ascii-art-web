@@ -10,6 +10,7 @@ import (
 
 type pageData struct {
 	Result string
+	Text   string
 }
 
 func Home(w http.ResponseWriter, r *http.Request) {
@@ -27,7 +28,10 @@ func AsciiArt(w http.ResponseWriter, r *http.Request) {
 	bannerType := r.FormValue("bannerType")
 
 	result := internal.AsciiGen(InputText, bannerType)
-	data := pageData{Result: result}
+	data := pageData{
+		Result: result,
+		Text:   InputText,
+	}
 
 	tmp, err := template.ParseFiles("../templates/home.html")
 
@@ -36,7 +40,8 @@ func AsciiArt(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "500 Internal Server Error", http.StatusInternalServerError)
 	}
 
-	tmp.Execute(w, data)
-	fmt.Print(result)
-	fmt.Print(data)
+	exErr := tmp.Execute(w, data)
+	if exErr != nil {
+		fmt.Println("500 Internal Server Error, for unhandled errors.")
+	}
 }
