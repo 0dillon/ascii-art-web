@@ -12,7 +12,7 @@ func AsciiGen(sentence, bannerFile string) string {
 	content, err := os.ReadFile(file)
 
 	if err != nil {
-		return fmt.Sprintf("could not read file %s", err)
+		return fmt.Sprintf("Error: could not read file %s", err)
 
 	}
 
