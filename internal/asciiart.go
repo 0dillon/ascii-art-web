@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"strings"
+	
 )
 
 func AsciiGen(sentence, bannerFile string) string {
@@ -36,6 +37,9 @@ func AsciiGen(sentence, bannerFile string) string {
 		for i := 1; i < 9; i++ {
 
 			for _, ch := range word {
+				if ch < ' ' || ch > '~' {
+					return ""
+				}
 				// Calculate the starting index of that character in the banner file
 				start := ((int(ch) - 32) * 9) + i
 
