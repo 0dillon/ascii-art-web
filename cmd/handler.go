@@ -2,7 +2,6 @@ package main
 
 import (
 	"ascii-art-web/internal"
-	"fmt"
 	"html/template"
 	"log"
 	"net/http"
@@ -18,9 +17,15 @@ func Home(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		log.Print(err.Error())
 		http.Error(w, "500 Internal Server Error", http.StatusInternalServerError)
+		return
 	}
 
-	tmp.Execute(w, nil)
+	err = tmp.Execute(w, nil)
+	if err != nil {
+		log.Print(err.Error())
+		http.Error(w, "500 Internal Server Error", http.StatusInternalServerError)
+		return
+	}
 }
 
 func AsciiArt(w http.ResponseWriter, r *http.Request) {
@@ -38,10 +43,13 @@ func AsciiArt(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		log.Print(err.Error())
 		http.Error(w, "500 Internal Server Error", http.StatusInternalServerError)
+		return
 	}
 
-	exErr := tmp.Execute(w, data)
-	if exErr != nil {
-		fmt.Println("500 Internal Server Error, for unhandled errors.")
+	err = tmp.Execute(w, data)
+	if err != nil {
+		log.Print(err.Error())
+		http.Error(w, "500 Internal Server Error", http.StatusInternalServerError)
+		return
 	}
 }
