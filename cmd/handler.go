@@ -31,8 +31,14 @@ func Home(w http.ResponseWriter, r *http.Request) {
 func AsciiArt(w http.ResponseWriter, r *http.Request) {
 	InputText := r.FormValue("inputText")
 	bannerType := r.FormValue("bannerType")
-
+	
 	result := internal.AsciiGen(InputText, bannerType)
+
+	if InputText == "" || result == "" {
+		http.Error(w, "400 bad request", http.StatusInternalServerError)
+		return
+	}
+
 	data := pageData{
 		Result: result,
 		Text:   InputText,
