@@ -19,7 +19,6 @@ func AsciiGen(sentence, bannerFile string) string {
 	banner := strings.Split(string(content), "\n")
 
 	sentence = strings.ReplaceAll(sentence, "\r\n", "\n")
-	sentence = strings.ReplaceAll(sentence, "\\n", "\n")
 	strSlice := strings.Split(sentence, "\n")
 
 	var strBuild strings.Builder
@@ -36,6 +35,9 @@ func AsciiGen(sentence, bannerFile string) string {
 		for i := 1; i < 9; i++ {
 
 			for _, ch := range word {
+				if ch < ' ' || ch > '~' {
+					return ""
+				}
 				// Calculate the starting index of that character in the banner file
 				start := ((int(ch) - 32) * 9) + i
 
