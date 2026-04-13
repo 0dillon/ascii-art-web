@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"os"
 	"strings"
-	
 )
 
 func AsciiGen(sentence, bannerFile string) string {
@@ -20,7 +19,6 @@ func AsciiGen(sentence, bannerFile string) string {
 	banner := strings.Split(string(content), "\n")
 
 	sentence = strings.ReplaceAll(sentence, "\r\n", "\n")
-	sentence = strings.ReplaceAll(sentence, "\\n", "\n")
 	strSlice := strings.Split(sentence, "\n")
 
 	var strBuild strings.Builder
