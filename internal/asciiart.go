@@ -10,10 +10,8 @@ func AsciiGen(sentence, bannerFile string) string {
 	// Construct the path to the banner file
 	file := "../banners/" + bannerFile + ".txt"
 	content, err := os.ReadFile(file)
-
 	if err != nil {
 		return fmt.Sprintf("Error: could not read file %s", err)
-
 	}
 
 	banner := strings.Split(string(content), "\n")
@@ -49,5 +47,4 @@ func AsciiGen(sentence, bannerFile string) string {
 	}
 
 	return strBuild.String()
-
 }
