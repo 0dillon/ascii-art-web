@@ -1,10 +1,10 @@
 package main
 
 import (
+	"ascii-art-web/internal"
 	"net/http"
 	"net/http/httptest"
-	"net/url"
-	"strings"
+	"reflect"
 	"testing"
 )
 
@@ -19,21 +19,23 @@ func TestSuccessfullHome(t *testing.T) {
 	}
 
 }
-func TestSuccessfullAscii(t *testing.T) {
-	data := url.Values{}
-	data.Set("InputType", "I am Micheal")
-	data.Set("bannerType", "standard")
+func TestAscii(t *testing.T) {
+	input := "hello"
 
-	req := httptest.NewRequest("POST", "/ascii-art", strings.NewReader(data.Encode()))
+	// Using standard strings with explicit \n to prevent invisible spacing bugs
+	expected := "" +
+		" _              _   _          \n" +
+		"| |            | | | |         \n" +
+		"| |__     ___  | | | |   ___   \n" +
+		"|  _ \\   / _ \\ | | | |  / _ \\  \n" +
+		"| | | | |  __/ | | | | | (_) | \n" +
+		"|_| |_|  \\___| |_| |_|  \\___/  \n" +
+		"                               \n" +
+		"                               \n"
 
-	req.Header.Set("Content-Type", "application/x-www-form-urlencoded" )
+	output := internal.AsciiGen(input, "standard")
 
-	w := httptest.NewRecorder()
-	AsciiArt(w, req)
-
-	resp := w.Result()
-	if resp.StatusCode != http.StatusOK {
-		t.Errorf("expected 200, got %d", resp.StatusCode)
+	if !reflect.DeepEqual(expected, output) {
+		t.Errorf("Failed.\n Expected:\n[%v]\n Got:\n[%v]", expected, output)
 	}
-
 }
