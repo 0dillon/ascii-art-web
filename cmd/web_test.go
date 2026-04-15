@@ -1,26 +1,30 @@
 package main
 
 import (
-	"ascii-art-web/internal"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"os"
 	"reflect"
 	"strings"
 	"testing"
+
+	"ascii-art-web/internal"
 )
 
 func TestSuccessfullHome(t *testing.T) {
 	req := httptest.NewRequest("GET", "/", nil)
+
 	w := httptest.NewRecorder()
+
 	Home(w, req)
 
 	resp := w.Result()
 	if resp.StatusCode != http.StatusOK {
 		t.Errorf("expected 200, got %d", resp.StatusCode)
 	}
-
 }
+
 func TestAscii(t *testing.T) {
 	input := "hello"
 
@@ -47,7 +51,6 @@ func TestAsciiArtHandler(t *testing.T) {
 
 	req := httptest.NewRequest("POST", "/ascii-art", formData)
 
-	// 3. Crucial: Tell the server this is a form submission!
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 
 	w := httptest.NewRecorder()
@@ -56,18 +59,19 @@ func TestAsciiArtHandler(t *testing.T) {
 
 	resp := w.Result()
 
-	// 5. Verify the server accepted it successfully
 	if resp.StatusCode != http.StatusOK {
 		t.Errorf("expected 200 OK, got %d", resp.StatusCode)
 	}
 }
-func TestNotFound404(t *testing.T) {
 
+func TestNotFound404(t *testing.T) {
 	mux := http.NewServeMux()
+
 	mux.HandleFunc("GET /{$}", Home)
 	mux.HandleFunc("POST /ascii-art", AsciiArt)
 
 	req := httptest.NewRequest("GET", "/this-route-is-fake", nil)
+
 	w := httptest.NewRecorder()
 
 	mux.ServeHTTP(w, req)
@@ -79,18 +83,39 @@ func TestNotFound404(t *testing.T) {
 }
 
 func TestBadRequest(t *testing.T) {
-
 	data := url.Values{}
+
 	data.Set("inputType", "😁😁😁")
 	data.Set("bannerType", "standard")
 
 	req := httptest.NewRequest("POST", "/ascii-art", strings.NewReader(data.Encode()))
+
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+
 	w := httptest.NewRecorder()
+
 	AsciiArt(w, req)
 
 	resp := w.Result()
 	if resp.StatusCode != http.StatusBadRequest {
 		t.Errorf("expected 400, got %d", resp.StatusCode)
+	}
+}
+
+func TestInternalServerError500(t *testing.T) {
+	originalDir, _ := os.Getwd()
+
+	os.Chdir(os.TempDir())
+
+	defer os.Chdir(originalDir)
+
+	req := httptest.NewRequest("GET", "/", nil)
+
+	w := httptest.NewRecorder()
+	Home(w, req)
+
+	resp := w.Result()
+	if resp.StatusCode != http.StatusInternalServerError {
+		t.Errorf("expected 500, got %d", resp.StatusCode)
 	}
 }
