@@ -39,3 +39,22 @@ func TestAscii(t *testing.T) {
 		t.Errorf("Failed.\n Expected:\n[%v]\n Got:\n[%v]", expected, output)
 	}
 }
+func TestNotFound404(t *testing.T) {
+
+	mux := http.NewServeMux()
+	mux.HandleFunc("GET /{$}", Home)
+	mux.HandleFunc("POST /ascii-art", AsciiArt)
+
+
+	req := httptest.NewRequest("GET", "/this-route-is-fake", nil)
+	w := httptest.NewRecorder()
+
+	
+	mux.ServeHTTP(w, req)
+
+	resp := w.Result()
+	if resp.StatusCode != http.StatusNotFound {
+		t.Errorf("expected 404 Not Found, got %d", resp.StatusCode)
+	}
+}
+
