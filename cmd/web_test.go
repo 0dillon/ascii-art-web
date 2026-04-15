@@ -4,6 +4,7 @@ import (
 	"ascii-art-web/internal"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"reflect"
 	"strings"
 	"testing"
@@ -46,6 +47,7 @@ func TestAsciiArtHandler(t *testing.T) {
 
 	req := httptest.NewRequest("POST", "/ascii-art", formData)
 
+	// 3. Crucial: Tell the server this is a form submission!
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 
 	w := httptest.NewRecorder()
@@ -54,6 +56,7 @@ func TestAsciiArtHandler(t *testing.T) {
 
 	resp := w.Result()
 
+	// 5. Verify the server accepted it successfully
 	if resp.StatusCode != http.StatusOK {
 		t.Errorf("expected 200 OK, got %d", resp.StatusCode)
 	}
@@ -72,5 +75,22 @@ func TestNotFound404(t *testing.T) {
 	resp := w.Result()
 	if resp.StatusCode != http.StatusNotFound {
 		t.Errorf("expected 404 Not Found, got %d", resp.StatusCode)
+	}
+}
+
+func TestBadRequest(t *testing.T) {
+
+	data := url.Values{}
+	data.Set("inputType", "😁😁😁")
+	data.Set("bannerType", "standard")
+
+	req := httptest.NewRequest("POST", "/ascii-art", strings.NewReader(data.Encode()))
+	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	w := httptest.NewRecorder()
+	AsciiArt(w, req)
+
+	resp := w.Result()
+	if resp.StatusCode != http.StatusBadRequest {
+		t.Errorf("expected 400, got %d", resp.StatusCode)
 	}
 }
