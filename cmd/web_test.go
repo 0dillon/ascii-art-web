@@ -43,24 +43,18 @@ func TestAscii(t *testing.T) {
 
 
 func TestAsciiArtHandler(t *testing.T) {
-	// 1. Simulate the form data the browser would send
-	// Notice these keys match exactly what you look for in r.FormValue()
 	formData := strings.NewReader("inputText=hello&bannerType=standard")
 
-	// 2. Create the POST request
 	req := httptest.NewRequest("POST", "/ascii-art", formData)
 	
-	// 3. Crucial: Tell the server this is a form submission!
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 
 	w := httptest.NewRecorder()
 
-	// 4. Call your handler
 	AsciiArt(w, req)
 
 	resp := w.Result()
 	
-	// 5. Verify the server accepted it successfully
 	if resp.StatusCode != http.StatusOK {
 		t.Errorf("expected 200 OK, got %d", resp.StatusCode)
 	}
