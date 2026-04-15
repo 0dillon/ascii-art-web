@@ -6,6 +6,7 @@ import (
 	"net/http/httptest"
 	"reflect"
 	"testing"
+	"strings" 
 )
 
 func TestSuccessfullHome(t *testing.T) {
@@ -39,19 +40,22 @@ func TestAscii(t *testing.T) {
 		t.Errorf("Failed.\n Expected:\n[%v]\n Got:\n[%v]", expected, output)
 	}
 }
-func TestNotFound404(t *testing.T) {
 
-	mux := http.NewServeMux()
-	mux.HandleFunc("GET /{$}", Home)
-	mux.HandleFunc("POST /ascii-art", AsciiArt)
 
-	req := httptest.NewRequest("GET", "/this-route-is-fake", nil)
+func TestAsciiArtHandler(t *testing.T) {
+	formData := strings.NewReader("inputText=hello&bannerType=standard")
+
+	req := httptest.NewRequest("POST", "/ascii-art", formData)
+	
+	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+
 	w := httptest.NewRecorder()
 
-	mux.ServeHTTP(w, req)
+	AsciiArt(w, req)
 
 	resp := w.Result()
-	if resp.StatusCode != http.StatusNotFound {
-		t.Errorf("expected 404 Not Found, got %d", resp.StatusCode)
+	
+	if resp.StatusCode != http.StatusOK {
+		t.Errorf("expected 200 OK, got %d", resp.StatusCode)
 	}
 }
