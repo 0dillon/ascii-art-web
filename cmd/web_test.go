@@ -12,7 +12,8 @@ import (
 	"ascii-art-web/internal"
 )
 
-func TestSuccessfullHome(t *testing.T) {
+//Testing for 200 status code on home page.
+func TestSuccessfullHome200(t *testing.T) {
 	req := httptest.NewRequest("GET", "/", nil)
 
 	w := httptest.NewRecorder()
@@ -25,6 +26,7 @@ func TestSuccessfullHome(t *testing.T) {
 	}
 }
 
+//Unit test for ascii-generator function.
 func TestAscii(t *testing.T) {
 	input := "hello"
 
@@ -46,7 +48,8 @@ func TestAscii(t *testing.T) {
 	}
 }
 
-func TestAsciiArtHandler(t *testing.T) {
+//Testing for 200 status code on ascii-art page.
+func TestSuccesfulAsciiArt200(t *testing.T) {
 	formData := strings.NewReader("inputText=hello&bannerType=standard")
 
 	req := httptest.NewRequest("POST", "/ascii-art", formData)
@@ -64,6 +67,7 @@ func TestAsciiArtHandler(t *testing.T) {
 	}
 }
 
+//Testing for 404 status code.
 func TestNotFound404(t *testing.T) {
 	mux := http.NewServeMux()
 
@@ -82,7 +86,8 @@ func TestNotFound404(t *testing.T) {
 	}
 }
 
-func TestBadRequest(t *testing.T) {
+//Testing for 400 status code.
+func TestBadRequest400(t *testing.T) {
 	data := url.Values{}
 
 	data.Set("inputType", "😁😁😁")
@@ -102,6 +107,7 @@ func TestBadRequest(t *testing.T) {
 	}
 }
 
+//Testing for 500 status code.
 func TestInternalServerError500(t *testing.T) {
 	originalDir, _ := os.Getwd()
 
