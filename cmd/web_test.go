@@ -45,11 +45,9 @@ func TestNotFound404(t *testing.T) {
 	mux.HandleFunc("GET /{$}", Home)
 	mux.HandleFunc("POST /ascii-art", AsciiArt)
 
-
 	req := httptest.NewRequest("GET", "/this-route-is-fake", nil)
 	w := httptest.NewRecorder()
 
-	
 	mux.ServeHTTP(w, req)
 
 	resp := w.Result()
@@ -57,4 +55,3 @@ func TestNotFound404(t *testing.T) {
 		t.Errorf("expected 404 Not Found, got %d", resp.StatusCode)
 	}
 }
-
