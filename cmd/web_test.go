@@ -1,24 +1,30 @@
 package main
 
 import (
-	"ascii-art-web/internal"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
+	"os"
 	"reflect"
+	"strings"
 	"testing"
+
+	"ascii-art-web/internal"
 )
 
 func TestSuccessfullHome(t *testing.T) {
 	req := httptest.NewRequest("GET", "/", nil)
+
 	w := httptest.NewRecorder()
+
 	Home(w, req)
 
 	resp := w.Result()
 	if resp.StatusCode != http.StatusOK {
 		t.Errorf("expected 200, got %d", resp.StatusCode)
 	}
-
 }
+
 func TestAscii(t *testing.T) {
 	input := "hello"
 
@@ -37,5 +43,79 @@ func TestAscii(t *testing.T) {
 
 	if !reflect.DeepEqual(expected, output) {
 		t.Errorf("Failed.\n Expected:\n[%v]\n Got:\n[%v]", expected, output)
+	}
+}
+
+func TestAsciiArtHandler(t *testing.T) {
+	formData := strings.NewReader("inputText=hello&bannerType=standard")
+
+	req := httptest.NewRequest("POST", "/ascii-art", formData)
+
+	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+
+	w := httptest.NewRecorder()
+
+	AsciiArt(w, req)
+
+	resp := w.Result()
+
+	if resp.StatusCode != http.StatusOK {
+		t.Errorf("expected 200 OK, got %d", resp.StatusCode)
+	}
+}
+
+func TestNotFound404(t *testing.T) {
+	mux := http.NewServeMux()
+
+	mux.HandleFunc("GET /{$}", Home)
+	mux.HandleFunc("POST /ascii-art", AsciiArt)
+
+	req := httptest.NewRequest("GET", "/this-route-is-fake", nil)
+
+	w := httptest.NewRecorder()
+
+	mux.ServeHTTP(w, req)
+
+	resp := w.Result()
+	if resp.StatusCode != http.StatusNotFound {
+		t.Errorf("expected 404 Not Found, got %d", resp.StatusCode)
+	}
+}
+
+func TestBadRequest(t *testing.T) {
+	data := url.Values{}
+
+	data.Set("inputType", "😁😁😁")
+	data.Set("bannerType", "standard")
+
+	req := httptest.NewRequest("POST", "/ascii-art", strings.NewReader(data.Encode()))
+
+	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+
+	w := httptest.NewRecorder()
+
+	AsciiArt(w, req)
+
+	resp := w.Result()
+	if resp.StatusCode != http.StatusBadRequest {
+		t.Errorf("expected 400, got %d", resp.StatusCode)
+	}
+}
+
+func TestInternalServerError500(t *testing.T) {
+	originalDir, _ := os.Getwd()
+
+	os.Chdir(os.TempDir())
+
+	defer os.Chdir(originalDir)
+
+	req := httptest.NewRequest("GET", "/", nil)
+
+	w := httptest.NewRecorder()
+	Home(w, req)
+
+	resp := w.Result()
+	if resp.StatusCode != http.StatusInternalServerError {
+		t.Errorf("expected 500, got %d", resp.StatusCode)
 	}
 }

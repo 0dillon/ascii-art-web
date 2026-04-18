@@ -4,23 +4,19 @@ import (
 	"fmt"
 	"os"
 	"strings"
-	
 )
 
 func AsciiGen(sentence, bannerFile string) string {
 	// Construct the path to the banner file
 	file := "../banners/" + bannerFile + ".txt"
 	content, err := os.ReadFile(file)
-
 	if err != nil {
 		return fmt.Sprintf("Error: could not read file %s", err)
-
 	}
 
 	banner := strings.Split(string(content), "\n")
 
 	sentence = strings.ReplaceAll(sentence, "\r\n", "\n")
-	sentence = strings.ReplaceAll(sentence, "\\n", "\n")
 	strSlice := strings.Split(sentence, "\n")
 
 	var strBuild strings.Builder
@@ -51,5 +47,4 @@ func AsciiGen(sentence, bannerFile string) string {
 	}
 
 	return strBuild.String()
-
 }
